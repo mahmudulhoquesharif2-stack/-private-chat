@@ -15,6 +15,13 @@ export default function App() {
   const [error, setError] = useState('')
   const [info, setInfo] = useState('')
   const [busy, setBusy] = useState(false)
+  const [showHelp, setShowHelp] = useState(() => {
+    try {
+      return !localStorage.getItem('seenHelp')
+    } catch {
+      return true
+    }
+  })
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -46,7 +53,15 @@ export default function App() {
     setPassword('')
     setConfirm('')
   }
-
+    function closeHelp(nextMode) {
+    try {
+      localStorage.setItem('seenHelp', '1')
+    } catch {
+      // ignore
+    }
+    setShowHelp(false)
+    if (nextMode) switchMode(nextMode)
+  }
   async function handleSubmit(e) {
     e.preventDefault()
     setError('')
@@ -97,6 +112,68 @@ export default function App() {
   if (!session) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-900 p-4">
+                      {showHelp && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+          <div
+            className="pop-in w-full max-w-sm rounded-3xl border border-white/10 bg-slate-800 p-7 text-white shadow-2xl"
+            style={{ fontFamily: "'Hind Siliguri', sans-serif" }}
+          >
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-500/15 text-2xl">
+              💬
+            </div>
+            <h2
+              className="text-3xl font-bold leading-tight"
+              style={{ fontFamily: "'Baloo Da 2', sans-serif" }}
+            >
+              welcome to Sharif Private Chat
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-slate-300">
+              Start chatting privately with Sharif in just four simple steps.
+            </p>
+
+            
+            <ol className="mt-5 space-y-4">
+              {[
+                ['নতুন হলে আগে অ্যাকাউন্ট খুলুন', 'অথবা লগইন ফর্মের নিচের Sign up লেখায় ক্লিক করুন।'],
+                ['আপনার নাম লিখুন', ''],
+                ['একটি ইমেইল ঠিকানা দিন', ''],
+                ['একটি সহজ পাসওয়ার্ড বানান', 'মনে রাখা সহজ, কিন্তু অন্তত ৮ অক্ষরের।'],
+              ].map(([title, desc], i) => (
+                <li key={i} className="flex gap-3">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-500/20 text-sm font-semibold text-blue-300">
+                    {['১', '২', '৩', '৪'][i]}
+                  </span>
+                  <div>
+                    <p className="font-medium leading-snug">{title}</p>
+                    <p className="text-sm leading-snug text-slate-400">{desc}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            <p className="mt-5 text-xs leading-relaxed text-slate-400">
+              🔒 আপনার বার্তা শুধু শারিফই পড়তে পারবে।
+            </p>
+
+            <div className="mt-5 space-y-2">
+              <button
+                onClick={() => closeHelp('signup')}
+                className="w-full rounded-xl px-4 py-3 font-semibold text-white shadow-lg shadow-blue-900/40 transition hover:brightness-110 active:scale-[0.98]"
+                style={{ background: 'linear-gradient(135deg, #3b82f6, #6366f1)' }}
+              >
+                নতুন অ্যাকাউন্ট খুলুন
+              </button>
+              <button
+                onClick={() => closeHelp('login')}
+                className="w-full rounded-xl border border-white/15 px-4 py-3 text-slate-200 transition hover:bg-white/5 active:scale-[0.98]"
+              >
+                আমার অ্যাকাউন্ট আছে
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
         <form onSubmit={handleSubmit} className="w-full max-w-sm bg-slate-800 p-6 rounded-xl space-y-4">
                     <div>
             <p className="text-sm font-semibold text-blue-400">Sharif Private Chat</p>
@@ -168,6 +245,13 @@ export default function App() {
               ? "Don't have an account? Sign up"
               : 'Already have an account? Log in'}
           </button>
+                  <button
+            type="button"
+            onClick={() => setShowHelp(true)}
+            className="w-full text-xs text-slate-400 underline"
+          >
+            কীভাবে শুরু করবেন?
+          </button>  
         </form>
       </div>
     )
