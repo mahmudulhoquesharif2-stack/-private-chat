@@ -133,7 +133,30 @@ export default function Chat({ session, conversationId, isAdmin, title, onBack }
         </button>
       </header>
 
-      <main className="flex-1 overflow-y-auto p-3 space-y-2">
+              <div
+        className="relative flex-1 overflow-hidden"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 35%, rgba(59,130,246,0.10), transparent 65%)',
+        }}
+      >
+        <div className="pointer-events-none absolute inset-0 flex select-none items-center justify-center">
+          <span
+            className="whitespace-nowrap font-bold leading-none"
+            style={{
+              fontFamily: "'Baloo Da 2', sans-serif",
+              fontSize: 'clamp(3.5rem, 15vw, 10rem)',
+              background: 'linear-gradient(135deg, #3b82f6, #a78bfa)',
+              WebkitBackgroundClip: 'text',
+              backgroundClip: 'text',
+              color: 'transparent',
+              opacity: 0.1,
+            }}
+          >
+            Sharif Chat
+          </span>
+        </div>
+        <main className="absolute inset-0 overflow-y-auto p-3 space-y-2">
         {messages.map((m) => {
           const mine = m.sender_id === myId
           return (
@@ -157,6 +180,7 @@ export default function Chat({ session, conversationId, isAdmin, title, onBack }
         })}
         <div ref={bottomRef} />
       </main>
+            </div>
 
       {error && <p className="px-3 text-red-400 text-sm">{error}</p>}
 
