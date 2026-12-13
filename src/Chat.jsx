@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from './supabaseClient'
-const ADMIN_ID = '6ca22c60-e5eb-4d09-8cb0-626fe07e84fd'
 
 function addUnique(list, newItems) {
   const ids = new Set(list.map((m) => m.id))
@@ -8,63 +7,77 @@ function addUnique(list, newItems) {
   return merged.sort((a, b) => a.id - b.id)
 }
 
-export default function Chat({ session }) {
+function formatTime(iso) {
+  return new Date(iso).toLocaleString('en-US', {
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+  })
+}
+
+export default function Chat({ session, conversationId, isAdmin, title, onBack }) {
   const [messages, setMessages] = useState([])
   const [text, setText] = useState('')
   const [error, setError] = useState('')
+  const [tabVisible, setTabVisible] = useState(document.visibilityState === 'visible')
   const bottomRef = useRef(null)
   const myId = session.user.id
-  const isAdmin = myId === ADMIN_ID
-  const [tabVisible, setTabVisible] = useState(document.visibilityState === 'visible')
 
+  // load old messages and listen for new ones
   useEffect(() => {
-    // পুরোনো মেসেজ আনা
+    let active = true
+    setMessages([])
+
     supabase
       .from('messages')
       .select('*')
+      .eq('user_id', conversationId)
       .order('created_at', { ascending: true })
       .limit(500)
       .then(({ data, error }) => {
-        if (error) setError('Could not load messages ')
+        if (!active) return
+        if (error) setError('Could not load messages')
         else setMessages((prev) => addUnique(prev, data))
       })
 
-    // নতুন মেসেজ রিয়েলটাইমে শোনা
+    const filter = `user_id=eq.${conversationId}`
     const channel = supabase
-      .channel('messages-room')
+      .channel('messages-' + conversationId)
       .on(
         'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'messages' },
+        { event: 'INSERT', schema: 'public', table: 'messages', filter },
         (payload) => setMessages((prev) => addUnique(prev, [payload.new]))
-      ) 
-          .on(
-      'postgres_changes',
-      { event: 'UPDATE', schema: 'public', table: 'messages' },
-      (payload) =>
-        setMessages((prev) =>
-          prev.map((m) => (m.id === payload.new.id ? payload.new : m))
-        )
-    )
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'messages', filter },
+        (payload) =>
+          setMessages((prev) =>
+            prev.map((m) => (m.id === payload.new.id ? payload.new : m))
+          )
+      )
       .subscribe()
 
     return () => {
+      active = false
       supabase.removeChannel(channel)
     }
-  }, [])
+  }, [conversationId])
 
-  // নতুন মেসেজ এলে নিচে স্ক্রল
+  // scroll to bottom
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages]) 
-  
-  // ট্যাব দেখা যাচ্ছে কিনা
+  }, [messages])
+
+  // is the tab visible?
   useEffect(() => {
     const onChange = () => setTabVisible(document.visibilityState === 'visible')
     document.addEventListener('visibilitychange', onChange)
     return () => document.removeEventListener('visibilitychange', onChange)
   }, [])
 
-  // অ্যাডমিন বাদে অন্যজন মেসেজ দেখলে সময় লিখে রাখা
+  // only the user (not admin) records when messages were seen
   useEffect(() => {
     if (isAdmin || !tabVisible) return
     const unread = messages.filter((m) => m.sender_id !== myId && !m.read_at)
@@ -86,7 +99,7 @@ export default function Chat({ session }) {
     setError('')
     const { data, error } = await supabase
       .from('messages')
-      .insert({ content })
+      .insert({ content, user_id: conversationId })
       .select()
       .single()
     if (error) {
@@ -97,33 +110,32 @@ export default function Chat({ session }) {
     }
   }
 
-  function formatTime(iso) {
-    return new Date(iso).toLocaleString('en-US', {
-      day: 'numeric',
-      month: 'short',
-      hour: 'numeric',
-      minute: '2-digit',
-    })
-  }
-   const lastSeenId = [...messages]
+  const lastSeenId = [...messages]
     .reverse()
     .find((m) => m.sender_id === myId && m.read_at)?.id
+
   return (
     <div className="h-dvh flex flex-col bg-slate-900 text-white">
-      <header className="flex items-center justify-between p-3 bg-slate-800">
-        <span className="text-sm truncate">{session.user.email}</span>
+      <header className="flex items-center justify-between gap-2 p-3 bg-slate-800">
+        <div className="flex items-center gap-2 min-w-0">
+          {onBack && (
+            <button onClick={onBack} className="px-3 py-1 rounded bg-slate-700 text-sm">
+              Back
+            </button>
+          )}
+          <span className="text-sm truncate">{title}</span>
+        </div>
         <button
-          onClick={() => supabase.auth.signOut()}
+          onClick={() => supabase.auth.signOut({ scope: 'local' })}
           className="px-3 py-1 rounded bg-slate-700 text-sm"
         >
-          log out
+          Log out
         </button>
       </header>
 
       <main className="flex-1 overflow-y-auto p-3 space-y-2">
         {messages.map((m) => {
           const mine = m.sender_id === myId
-
           return (
             <div key={m.id} className={mine ? 'flex justify-end' : 'flex justify-start'}>
               <div
@@ -137,8 +149,8 @@ export default function Chat({ session }) {
                   {formatTime(m.created_at)}
                 </p>
                 {m.id === lastSeenId && (
-  <p className="text-[10px] opacity-70 text-right">Seen</p>
-)}
+                  <p className="text-[10px] opacity-70 text-right">Seen</p>
+                )}
               </div>
             </div>
           )
@@ -152,7 +164,7 @@ export default function Chat({ session }) {
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="type here..."
+          placeholder="Type a message..."
           maxLength={4000}
           className="flex-1 p-3 rounded-full bg-slate-700 text-white outline-none"
         />
