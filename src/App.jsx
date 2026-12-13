@@ -207,7 +207,7 @@ export default function App() {
           />
           <input
             type="password"
-            placeholder="Password"
+            placeholder={mode === 'signup' ? 'Create a new password (8+ characters)' : 'Password'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="w-full p-3 rounded bg-slate-700 text-white"
