@@ -1,4 +1,4 @@
- import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from './supabaseClient'
 import Chat from './Chat'
 
@@ -16,12 +16,13 @@ export default function Inbox({ session }) {
   const [lastByUser, setLastByUser] = useState({})
   const [selected, setSelected] = useState(null)
   const [error, setError] = useState('')
+  const [query, setQuery] = useState('')
 
   async function load() {
     const [p, m] = await Promise.all([
       supabase
         .from('profiles')
-        .select('id, email, created_at')
+        .select('id, email, name, created_at')
         .neq('id', session.user.id),
       supabase
         .from('messages')
@@ -63,7 +64,7 @@ export default function Inbox({ session }) {
         session={session}
         conversationId={selected.id}
         isAdmin={true}
-        title={selected.email}
+        title={selected.name || selected.email}
         onBack={() => {
           setSelected(null)
           load()
@@ -77,11 +78,19 @@ export default function Inbox({ session }) {
     const tb = lastByUser[b.id]?.created_at || b.created_at
     return new Date(tb) - new Date(ta)
   })
+    const q = query.trim().toLowerCase()
+  const filtered = q
+    ? sorted.filter(
+        (u) =>
+          (u.name || '').toLowerCase().includes(q) ||
+          (u.email || '').toLowerCase().includes(q)
+      )
+    : sorted
 
   return (
     <div className="h-dvh flex flex-col bg-slate-900 text-white">
       <header className="flex items-center justify-between p-3 bg-slate-800">
-        <span className="font-semibold">Inbox</span>
+        <span className="font-semibold">Sharif Private Chat · Inbox</span>
         <button
           onClick={() => supabase.auth.signOut({ scope: 'local' })}
           className="px-3 py-1 rounded bg-slate-700 text-sm"
@@ -89,13 +98,21 @@ export default function Inbox({ session }) {
           Log out
         </button>
       </header>
+            <div className="p-3 bg-slate-900 border-b border-slate-800">
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search by name or email..."
+          className="w-full p-3 rounded-full bg-slate-800 text-white outline-none"
+        />
+      </div>
 
       <main className="flex-1 overflow-y-auto">
         {error && <p className="p-3 text-red-400 text-sm">{error}</p>}
-        {sorted.length === 0 && !error && (
+        {filtered.length === 0 && !error && (
           <p className="p-4 text-slate-400">No users yet.</p>
         )}
-        {sorted.map((u) => {
+        {filtered.map((u) => {
           const last = lastByUser[u.id]
           return (
             <button
@@ -104,14 +121,17 @@ export default function Inbox({ session }) {
               className="w-full text-left p-3 border-b border-slate-800 hover:bg-slate-800"
             >
               <div className="flex justify-between gap-2">
-                <span className="font-medium truncate">{u.email}</span>
+                <span className="font-semibold truncate">{u.name || u.email}</span>
                 {last && (
                   <span className="text-[11px] text-slate-400 shrink-0">
                     {formatTime(last.created_at)}
                   </span>
                 )}
               </div>
-              <p className="text-sm text-slate-400 truncate">
+              {u.name && (
+                <p className="text-xs text-slate-500 truncate">{u.email}</p>
+              )}
+              <p className="text-sm text-slate-400 truncate mt-1">
                 {last
                   ? (last.sender_id === session.user.id ? 'You: ' : '') + last.content
                   : 'No messages yet'}
