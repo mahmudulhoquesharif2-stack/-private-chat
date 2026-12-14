@@ -90,7 +90,7 @@ export default function App() {
         email: cleanEmail,
         password,
       })
-      if (error) setError('Incorrect email or password')
+      if (error) setError(error.message)
     } else {
       const { data, error } = await supabase.auth.signUp({
         email: cleanEmail,

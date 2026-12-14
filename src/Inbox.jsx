@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabaseClient'
+import NotifyBanner from './NotifyBanner'
+import { signOutClean } from './push'
 import Chat from './Chat'
 
 function formatTime(iso) {
@@ -92,12 +94,13 @@ export default function Inbox({ session }) {
       <header className="flex items-center justify-between p-3 bg-slate-800">
         <span className="font-semibold">Sharif Private Chat · Inbox</span>
         <button
-          onClick={() => supabase.auth.signOut({ scope: 'local' })}
-          className="px-3 py-1 rounded bg-slate-700 text-sm"
-        >
-          Log out
-        </button>
+  onClick={signOutClean}
+  className="px-3 py-1 rounded bg-slate-700 text-sm"
+>
+  Log out
+</button>
       </header>
+            <NotifyBanner session={session} />
             <div className="p-3 bg-slate-900 border-b border-slate-800">
         <input
           value={query}

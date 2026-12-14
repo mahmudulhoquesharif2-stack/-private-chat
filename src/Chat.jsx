@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from './supabaseClient'
+import NotifyBanner from './NotifyBanner'
+import { signOutClean } from './push'
 
 function addUnique(list, newItems) {
   const ids = new Set(list.map((m) => m.id))
@@ -126,12 +128,13 @@ export default function Chat({ session, conversationId, isAdmin, title, onBack }
           <span className="text-sm truncate">{title}</span>
         </div>
         <button
-          onClick={() => supabase.auth.signOut({ scope: 'local' })}
+          onClick={signOutClean}
           className="px-3 py-1 rounded bg-slate-700 text-sm"
         >
           Log out
         </button>
       </header>
+     <NotifyBanner session={session} />
 
               <div
         className="relative flex-1 overflow-hidden"
