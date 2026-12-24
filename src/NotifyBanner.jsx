@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import { enablePush, getPushState } from './push'
 
-export default function NotifyBanner({ session }) {
+// remembered until the page is reloaded, so the popup does not return on every screen
+let dismissed = false
+
+export default function NotifyBanner({ session, onState }) {
   const [state, setState] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [hidden, setHidden] = useState(false)
+  const [hidden, setHidden] = useState(dismissed)
   const userId = session.user.id
 
   useEffect(() => {
@@ -28,6 +31,16 @@ export default function NotifyBanner({ session }) {
     }
   }, [userId])
 
+  // lets the home page show the current notification status
+  useEffect(() => {
+    if (state) onState?.(state)
+  }, [state, onState])
+
+  function dismiss() {
+    dismissed = true
+    setHidden(true)
+  }
+
   async function turnOn() {
     setBusy(true)
     setError('')
@@ -47,7 +60,7 @@ export default function NotifyBanner({ session }) {
     return (
       <div className="notice">
         <span>Notifications are blocked. Allow them in your browser or phone settings.</span>
-        <button onClick={() => setHidden(true)} aria-label="Close">
+        <button onClick={dismiss} aria-label="Close">
           ✕
         </button>
       </div>
@@ -79,8 +92,8 @@ export default function NotifyBanner({ session }) {
               {busy ? 'চালু হচ্ছে...' : 'নোটিফিকেশন চালু করুন'}
             </button>
           )}
-          <button onClick={() => setHidden(true)} className="btn btn-quiet">
-            এখন না
+          <button onClick={dismiss} className="btn btn-quiet">
+            
           </button>
         </div>
       </div>

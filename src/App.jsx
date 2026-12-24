@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabaseClient'
-import Chat from './Chat'
+import Home from './Home'
 import Inbox from './Inbox'
 
 export default function App() {
@@ -149,8 +149,8 @@ export default function App() {
           </div>
         )}
 
-        <div className="auth-hero">
-          <div className="bubble">
+        <div className="auth-hero wave">
+          <div className="glow-card">
             <h1>{mode === 'login' ? 'Welcome back' : 'Say hello to Sharif'}</h1>
             <p>
               {mode === 'login'
@@ -247,12 +247,9 @@ export default function App() {
     return <Inbox session={session} />
   }
 
-  return (
-    <Chat
-      session={session}
-      conversationId={session.user.id}
-      isAdmin={false}
-      title="Chat with Sharif"
-    />
-  )
+  if (isAdmin === null) {
+    return <div className="hint" style={{ padding: 24 }}>Loading...</div>
+  }
+
+  return <Home session={session} />
 }
