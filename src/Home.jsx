@@ -23,15 +23,6 @@ function Icon({ name }) {
   )
 }
 
-function formatTime(iso) {
-  return new Date(iso).toLocaleString('en-US', {
-    day: 'numeric',
-    month: 'short',
-    hour: 'numeric',
-    minute: '2-digit',
-  })
-}
-
 function preview(m) {
   return m.message_type === 'voice' ? '🎤 Voice message' : m.content
 }
@@ -183,21 +174,6 @@ function Dashboard({ session, onOpenChat }) {
           </button>
         </div>
         {note && <p className="note" role="status">{note}</p>}
-
-        {messages.length > 0 && (
-          <>
-            <h2 className="section">Recent</h2>
-            {messages.slice(0, 3).map((m) => (
-              <button type="button" key={m.id} className="recent" onClick={onOpenChat}>
-                <span className="grow">
-                  <b>{m.sender_id === myId ? 'You' : 'Sharif'}</b>
-                  <span className="clip">{preview(m)}</span>
-                </span>
-                <small>{formatTime(m.created_at)}</small>
-              </button>
-            ))}
-          </>
-        )}
       </main>
       </div>
 
