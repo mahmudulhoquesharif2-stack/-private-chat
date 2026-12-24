@@ -90,55 +90,49 @@ export default function Inbox({ session }) {
     : sorted
 
   return (
-    <div className="h-dvh flex flex-col bg-slate-900 text-white">
-      <header className="flex items-center justify-between p-3 bg-slate-800">
-        <span className="font-semibold">Sharif Private Chat · Inbox</span>
-        <button
-  onClick={signOutClean}
-  className="px-3 py-1 rounded bg-slate-700 text-sm"
->
-  Log out
-</button>
+    <div className="screen">
+      <header className="topbar">
+        <span className="avatar" aria-hidden="true">S</span>
+        <div className="grow">
+          <h1>Inbox</h1>
+          <p className="hint">Sharif Private Chat</p>
+        </div>
+        <button onClick={signOutClean} className="btn btn-quiet btn-small">
+          Log out
+        </button>
       </header>
-            <NotifyBanner session={session} />
-            <div className="p-3 bg-slate-900 border-b border-slate-800">
+      <NotifyBanner session={session} />
+      <div className="search">
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search by name or email..."
-          className="w-full p-3 rounded-full bg-slate-800 text-white outline-none"
+          className="field"
         />
       </div>
 
-      <main className="flex-1 overflow-y-auto">
-        {error && <p className="p-3 text-red-400 text-sm">{error}</p>}
+      <main className="people">
+        {error && <p className="error" style={{ padding: 14 }}>{error}</p>}
         {filtered.length === 0 && !error && (
-          <p className="p-4 text-slate-400">No users yet.</p>
+          <p className="hint" style={{ padding: 16 }}>No users yet.</p>
         )}
         {filtered.map((u) => {
           const last = lastByUser[u.id]
           return (
-            <button
-              key={u.id}
-              onClick={() => setSelected(u)}
-              className="w-full text-left p-3 border-b border-slate-800 hover:bg-slate-800"
-            >
-              <div className="flex justify-between gap-2">
-                <span className="font-semibold truncate">{u.name || u.email}</span>
-                {last && (
-                  <span className="text-[11px] text-slate-400 shrink-0">
-                    {formatTime(last.created_at)}
-                  </span>
-                )}
+            <button key={u.id} onClick={() => setSelected(u)} className="person">
+              <span className="avatar" aria-hidden="true">{Array.from(u.name || u.email || '?')[0]}</span>
+              <div className="grow">
+                <div className="person-top">
+                  <b>{u.name || u.email}</b>
+                  {last && <span className="hint shrink-0">{formatTime(last.created_at)}</span>}
+                </div>
+                <p>
+                  {last
+                    ? (last.sender_id === session.user.id ? 'You: ' : '') + last.content
+                    : 'No messages yet'}
+                </p>
+                {u.name && <p className="hint">{u.email}</p>}
               </div>
-              {u.name && (
-                <p className="text-xs text-slate-500 truncate">{u.email}</p>
-              )}
-              <p className="text-sm text-slate-400 truncate mt-1">
-                {last
-                  ? (last.sender_id === session.user.id ? 'You: ' : '') + last.content
-                  : 'No messages yet'}
-              </p>
             </button>
           )
         })}

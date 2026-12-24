@@ -106,153 +106,139 @@ export default function App() {
   }
 
   if (loading) {
-    return <div className="min-h-screen bg-slate-900 text-white p-6">Loading...</div>
+    return <div className="hint" style={{ padding: 24 }}>Loading...</div>
   }
 
   if (!session) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-900 p-4">
-                      {showHelp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-          <div
-            className="pop-in w-full max-w-sm rounded-3xl border border-white/10 bg-slate-800 p-7 text-white shadow-2xl"
-            style={{ fontFamily: "'Hind Siliguri', sans-serif" }}
-          >
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-500/15 text-2xl">
-              💬
-            </div>
-            <h2
-              className="text-3xl font-bold leading-tight"
-              style={{ fontFamily: "'Baloo Da 2', sans-serif" }}
-            >
-              welcome to Sharif Private Chat
-            </h2>
-            <p className="mt-1 text-sm leading-relaxed text-slate-300">
-              Start chatting privately with Sharif in just four simple steps.
-            </p>
+      <div className="auth">
+        {showHelp && (
+          <div className="scrim">
+            <div className="sheet">
+              <h2>Welcome to Sharif Private Chat</h2>
+              <p className="hint">Start chatting privately with Sharif in just four simple steps.</p>
 
-            
-            <ol className="mt-5 space-y-4">
-              {[
-                ['নতুন হলে আগে অ্যাকাউন্ট খুলুন', 'অথবা লগইন ফর্মের নিচের Sign up লেখায় ক্লিক করুন।'],
-                ['আপনার নাম লিখুন', ''],
-                ['একটি ইমেইল ঠিকানা দিন', ''],
-                ['একটি সহজ পাসওয়ার্ড বানান', 'মনে রাখা সহজ, কিন্তু অন্তত ৮ অক্ষরের।'],
-              ].map(([title, desc], i) => (
-                <li key={i} className="flex gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-500/20 text-sm font-semibold text-blue-300">
-                    {['১', '২', '৩', '৪'][i]}
-                  </span>
-                  <div>
-                    <p className="font-medium leading-snug">{title}</p>
-                    <p className="text-sm leading-snug text-slate-400">{desc}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+              <ol className="steps">
+                {[
+                  ['নতুন হলে আগে অ্যাকাউন্ট খুলুন', 'অথবা লগইন ফর্মের উপরের Sign up লেখায় ক্লিক করুন।'],
+                  ['আপনার নাম লিখুন', ''],
+                  ['একটি ইমেইল ঠিকানা দিন', ''],
+                  ['একটি সহজ পাসওয়ার্ড বানান', 'মনে রাখা সহজ, কিন্তু অন্তত ৮ অক্ষরের।'],
+                ].map(([title, desc], i) => (
+                  <li key={i}>
+                    <span className="step-no">{['১', '২', '৩', '৪'][i]}</span>
+                    <div>
+                      <p style={{ fontWeight: 600 }}>{title}</p>
+                      <p className="hint">{desc}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
 
-            <p className="mt-5 text-xs leading-relaxed text-slate-400">
-              🔒 আপনার বার্তা শুধু শারিফই পড়তে পারবে।
-            </p>
+              <p className="hint" style={{ marginTop: 18 }}>🔒 আপনার বার্তা শুধু শারিফই পড়তে পারবে।</p>
 
-            <div className="mt-5 space-y-2">
-              <button
-                onClick={() => closeHelp('signup')}
-                className="w-full rounded-xl px-4 py-3 font-semibold text-white shadow-lg shadow-blue-900/40 transition hover:brightness-110 active:scale-[0.98]"
-                style={{ background: 'linear-gradient(100deg, #d42a1c, #f26411)' }}
-              >
-                নতুন অ্যাকাউন্ট খুলুন
-              </button>
-              <button
-                onClick={() => closeHelp('login')}
-                className="w-full rounded-xl border border-white/15 px-4 py-3 text-slate-200 transition hover:bg-white/5 active:scale-[0.98]"
-              >
-                আমার অ্যাকাউন্ট আছে
-              </button>
+              <div className="stack">
+                <button onClick={() => closeHelp('signup')} className="btn btn-main">
+                  নতুন অ্যাকাউন্ট খুলুন
+                </button>
+                <button onClick={() => closeHelp('login')} className="btn btn-quiet">
+                  আমার অ্যাকাউন্ট আছে
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-        <form onSubmit={handleSubmit} className="w-full max-w-sm bg-slate-800 p-6 rounded-xl space-y-4">
-                    <div>
-            <p className="text-sm font-semibold text-blue-400">Sharif Private Chat</p>
-            <h1 className="text-2xl font-bold text-white">
-              {mode === 'login' ? 'Welcome back' : 'Create your account'}
-            </h1>
-            <p className="text-sm text-slate-400 mt-1">
+        <div className="auth-hero">
+          <div className="bubble">
+            <h1>{mode === 'login' ? 'Welcome back' : 'Say hello to Sharif'}</h1>
+            <p>
               {mode === 'login'
                 ? 'Log in to continue your private chat.'
-                : 'Chat privately with Sharif.'}
+                : 'Create your account to chat privately.'}
             </p>
           </div>
-          {mode === 'signup' && (
-            <input
-              type="text"
-              placeholder="What should I call you? type your name."
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={50}
-              className="w-full p-3 rounded bg-slate-700 text-white"
-              required
-            />
-          )}
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full p-3 rounded bg-slate-700 text-white"
-            required
-          />
-          <input
-            type="password"
-            placeholder={mode === 'signup' ? 'Create a new password (8+ characters)' : 'Password'}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full p-3 rounded bg-slate-700 text-white"
-            required
-          />
-          {mode === 'signup' && (
-            <>
+        </div>
+
+        <div className="auth-main">
+          <form onSubmit={handleSubmit} className="auth-form">
+            <div className="tabs">
+              {[['login', 'Log in'], ['signup', 'Sign up']].map(([key, text]) => (
+                <button
+                  key={key}
+                  type="button"
+                  className="tab"
+                  aria-pressed={mode === key}
+                  onClick={() => mode !== key && switchMode(key)}
+                >
+                  {text}
+                </button>
+              ))}
+            </div>
+            {mode === 'signup' && (
+              <label>
+                <span className="label">Your name</span>
+                <input
+                  type="text"
+                  placeholder="What should I call you?"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  maxLength={50}
+                  className="field"
+                  required
+                />
+              </label>
+            )}
+            <label>
+              <span className="label">Email</span>
               <input
-                type="password"
-                placeholder="Confirm password"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                className="w-full p-3 rounded bg-slate-700 text-white"
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="field"
                 required
               />
-              <p className="text-xs text-slate-400">
-                You will chat privately with the admin. The admin can read your messages.
-              </p>
-            </>
-          )}
-          {error && <p className="text-red-400 text-sm">{error}</p>}
-          {info && <p className="text-green-400 text-sm">{info}</p>}
-          <button
-            disabled={busy}
-            className="w-full p-3 rounded bg-blue-600 text-white font-semibold disabled:opacity-60"
-          >
-            {mode === 'login' ? 'Log in' : 'Sign up'}
-          </button>
-          <button
-            type="button"
-            onClick={() => switchMode(mode === 'login' ? 'signup' : 'login')}
-            className="w-full text-sm text-slate-300 underline"
-          >
-            {mode === 'login'
-              ? "Don't have an account? Sign up"
-              : 'Already have an account? Log in'}
-          </button>
-                  <button
-            type="button"
-            onClick={() => setShowHelp(true)}
-            className="w-full text-xs text-slate-400 underline"
-          >
-            কীভাবে শুরু করবেন?
-          </button>  
-        </form>
+            </label>
+            <label>
+              <span className="label">Password</span>
+              <input
+                type="password"
+                placeholder={mode === 'signup' ? 'At least 8 characters' : 'Your password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="field"
+                required
+              />
+            </label>
+            {mode === 'signup' && (
+              <>
+                <label>
+                  <span className="label">Confirm password</span>
+                  <input
+                    type="password"
+                    placeholder="Type it again"
+                    value={confirm}
+                    onChange={(e) => setConfirm(e.target.value)}
+                    className="field"
+                    required
+                  />
+                </label>
+                <p className="hint">
+                  You will chat privately with the admin. The admin can read your messages.
+                </p>
+              </>
+            )}
+            {error && <p className="error">{error}</p>}
+            {info && <p className="info">{info}</p>}
+            <button disabled={busy} className="btn btn-main btn-block">
+              {mode === 'login' ? 'Log in' : 'Sign up'}
+            </button>
+            <button type="button" onClick={() => setShowHelp(true)} className="link">
+              কীভাবে শুরু করবেন?
+            </button>
+          </form>
+        </div>
       </div>
     )
   }

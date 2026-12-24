@@ -15,12 +15,27 @@ function addUnique(list, newItems) {
 }
 
 function formatTime(iso) {
-  return new Date(iso).toLocaleString('en-US', {
-    day: 'numeric',
-    month: 'short',
+  return new Date(iso).toLocaleTimeString('en-US', {
     hour: 'numeric',
     minute: '2-digit',
   })
+}
+
+function formatDay(iso) {
+  return new Date(iso).toLocaleDateString('en-US', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+}
+
+function Icon({ d }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  )
 }
 
 function formatDuration(seconds) {
@@ -58,8 +73,7 @@ function renderMessageContent(content) {
         target="_blank"
         rel="noopener noreferrer"
         onClick={(e) => e.stopPropagation()}
-        className="underline text-blue-200 hover:text-white break-all"
-      >
+        >
         {part}
       </a>
     ) : (
@@ -493,85 +507,56 @@ function cancelLongPress() {
     .find((m) => m.sender_id === myId && m.read_at)?.id
 
   return (
-    <div className="h-dvh flex flex-col bg-slate-900 text-white">
-      <header className="flex items-center justify-between gap-2 p-3 bg-slate-800">
-        <div className="flex items-center gap-2 min-w-0">
-          {onBack && (
-            <button onClick={onBack} className="px-3 py-1 rounded bg-slate-700 text-sm">
-              Back
-            </button>
-          )}
-          <span className="text-sm truncate">{title}</span>
+    <div className="screen">
+      <header className="topbar">
+        {onBack && (
+          <button onClick={onBack} className="icon-btn" aria-label="Back">
+            <Icon d="M15 18l-6-6 6-6" />
+          </button>
+        )}
+        <span className="avatar" aria-hidden="true">{Array.from(isAdmin ? title || '?' : 'S')[0]}</span>
+        <div className="grow">
+          <h1>{title}</h1>
+          <p className="hint">Private chat</p>
         </div>
-        <button
-          onClick={signOutClean}
-          className="px-3 py-1 rounded bg-slate-700 text-sm"
-        >
+        <button onClick={signOutClean} className="btn btn-quiet btn-small">
           Log out
         </button>
       </header>
 
       <NotifyBanner session={session} />
 
-      <div
-        className="relative flex-1 overflow-hidden"
-        style={{
-          background:
-            'radial-gradient(circle at 50% 35%, rgba(255,255,255,0.045), transparent 65%)',
-        }}
-      >
-        <div className="pointer-events-none absolute inset-0 flex select-none items-center justify-center">
-          <span
-            className="whitespace-nowrap font-bold leading-none"
-            style={{
-              fontFamily: "'Baloo Da 2', sans-serif",
-              fontSize: 'clamp(3.5rem, 15vw, 10rem)',
-              background: 'linear-gradient(100deg, #d42a1c, #f26411)',
-              WebkitBackgroundClip: 'text',
-              backgroundClip: 'text',
-              color: 'transparent',
-              opacity: 0.1,
-            }}
-          >
-            Sharif Chat
-          </span>
-        </div>
+      <main className="thread">
+        {messages.map((m, index) => {
+          const mine = m.sender_id === myId
+          const parent = m.reply_to ? messages.find((x) => x.id === m.reply_to) : null
+          const isVoice = m.message_type === 'voice'
+          const day = formatDay(m.created_at)
+          const newDay = index === 0 || formatDay(messages[index - 1].created_at) !== day
 
-        <main className="absolute inset-0 overflow-y-auto p-3 space-y-2">
-          {messages.map((m) => {
-            const mine = m.sender_id === myId
-            const parent = m.reply_to ? messages.find((x) => x.id === m.reply_to) : null
-            const isVoice = m.message_type === 'voice'
-
-            return (
-              <div
-                key={m.id}
-                id={'msg-' + m.id}
-                className={mine ? 'flex justify-end' : 'flex justify-start'}
-              >
+          return (
+            <div key={m.id} id={'msg-' + m.id}>
+              {newDay && <p className="day">{day}</p>}
+              <div className={mine ? 'row mine' : 'row'}>
                 <div
-                 onClick={() => {
-  if (longPressTriggeredRef.current) {
-    longPressTriggeredRef.current = false
-    return
-  }
-  startReply(m)
-}}
-onPointerDown={() => startLongPress(m)}
-onPointerUp={cancelLongPress}
-onPointerLeave={cancelLongPress}
-onPointerCancel={cancelLongPress}
-onContextMenu={(e) => {
-  if (!isAdmin) return
-  e.preventDefault()
-  cancelLongPress()
-  setSelectedMessage(m)
-}}
-                  className={
-                    'max-w-[80%] min-w-[190px] cursor-pointer rounded-2xl px-3 py-2 transition ' +
-                    (mine ? 'bg-blue-600' : 'bg-slate-700') +
-                    (highlightId === m.id ? ' ring-2 ring-yellow-300' : '')
-                  }
+                  onClick={() => {
+                    if (longPressTriggeredRef.current) {
+                      longPressTriggeredRef.current = false
+                      return
+                    }
+                    startReply(m)
+                  }}
+                  onPointerDown={() => startLongPress(m)}
+                  onPointerUp={cancelLongPress}
+                  onPointerLeave={cancelLongPress}
+                  onPointerCancel={cancelLongPress}
+                  onContextMenu={(e) => {
+                    if (!isAdmin) return
+                    e.preventDefault()
+                    cancelLongPress()
+                    setSelectedMessage(m)
+                  }}
+                  className={highlightId === m.id ? 'msg flash' : 'msg'}
                 >
                   {m.reply_to && (
                     <button
@@ -580,141 +565,104 @@ onContextMenu={(e) => {
                         e.stopPropagation()
                         if (parent) jumpTo(parent.id)
                       }}
-                      className="mb-1 block w-full rounded-lg border-l-4 border-white/60 bg-black/20 px-2 py-1 text-left text-xs"
+                      className="quote"
                     >
-                      <span className="block font-semibold opacity-90">
-                        {parent ? labelOf(parent) : 'Original message'}
-                      </span>
-                      <span className="block truncate opacity-80">
-                        {parent ? messagePreview(parent) : 'Message not available'}
-                      </span>
+                      <b>{parent ? labelOf(parent) : 'Original message'}</b>
+                      <span>{parent ? messagePreview(parent) : 'Message not available'}</span>
                     </button>
                   )}
 
                   {isVoice ? (
-                    <div className="flex items-center gap-2 py-1">
-                      <span className="text-xl" aria-hidden="true">🎤</span>
+                    <div className="voice">
                       {audioUrls[m.id] ? (
                         <audio
                           controls
                           preload="none"
                           src={audioUrls[m.id]}
-                          className="h-10 max-w-full"
                           onClick={(e) => e.stopPropagation()}
                         />
                       ) : (
-                        <span className="text-sm opacity-80">Loading voice message…</span>
+                        <span>Loading voice message…</span>
                       )}
                     </div>
                   ) : (
                     <p className="whitespace-pre-wrap break-words">
-  {renderMessageContent(m.content)}
-</p>
-                  )}
-
-                  {isVoice && (
-                    <p className="text-[10px] opacity-70">
-                      Voice message · {formatDuration(m.audio_duration)}
+                      {renderMessageContent(m.content)}
                     </p>
                   )}
-                  <p className="text-[10px] opacity-70 mt-1 text-right">
+
+                  <p className="msg-time">
+                    {isVoice && `🎤 ${formatDuration(m.audio_duration)} · `}
                     {formatTime(m.created_at)}
                   </p>
-                  {isAdmin && (
-  <div className="mt-2 flex justify-end">
-    <button
-      type="button"
-      onClick={(e) => {
-        e.stopPropagation()
-        handleDeleteMessage(m.id)
-      }}
-      className="rounded bg-red-700/80 px-2 py-1 text-xs text-white hover:bg-red-600"
-    >
-      Delete
-    </button>
-  </div>
-)} 
-                  {m.id === lastSeenId && (
-                    <p className="text-[10px] opacity-70 text-right">Seen</p>
-                  )}
                 </div>
+                {(isAdmin || m.id === lastSeenId) && (
+                  <div className="under">
+                    {m.id === lastSeenId && <span>Seen </span>}
+                    {isAdmin && (
+                      <button type="button" onClick={() => handleDeleteMessage(m.id)}>
+                        Delete
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
-            )
-          })}
-          <div ref={bottomRef} />
-        </main>
-      </div>
+            </div>
+          )
+        })}
+        <div ref={bottomRef} />
+      </main>
 
-      {error && <p className="px-3 py-2 text-red-400 text-sm">{error}</p>}
+      {error && <p className="error" style={{ padding: '8px 14px' }}>{error}</p>}
 
       {replyTo && (
-        <div className="flex items-center justify-between gap-3 border-t border-slate-700 bg-slate-800 px-3 py-2 text-sm">
-          <div className="min-w-0 border-l-4 border-blue-400 pl-2">
-            <p className="text-xs font-semibold text-blue-300">
-              Replying to {labelOf(replyTo)}
-            </p>
-            <p className="truncate text-slate-300">{messagePreview(replyTo)}</p>
+        <div className="replying">
+          <div>
+            <p style={{ fontWeight: 600, color: 'var(--brand)' }}>Replying to {labelOf(replyTo)}</p>
+            <p>{messagePreview(replyTo)}</p>
           </div>
-          <button
-            type="button"
-            onClick={() => setReplyTo(null)}
-            className="px-2 text-slate-400"
-            aria-label="Cancel reply"
-          >
-            ✕
+          <button type="button" onClick={() => setReplyTo(null)} className="icon-btn" aria-label="Cancel reply">
+            <Icon d="M18 6L6 18M6 6l12 12" />
           </button>
         </div>
       )}
 
       {recording ? (
-        <div className="flex items-center justify-between gap-3 p-3 bg-slate-800">
-          <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-red-500 animate-pulse" />
-            <span className="text-sm">Recording {formatDuration(recordingSeconds)}</span>
+        <div className="dock">
+          <div className="rec">
+            <i className="animate-pulse" />
+            <span>Recording {formatDuration(recordingSeconds)}</span>
           </div>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={cancelVoiceRecording}
-              className="px-3 py-2 rounded-full bg-slate-700 text-sm"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={stopVoiceRecording}
-              className="px-4 py-2 rounded-full bg-blue-600 text-sm font-semibold"
-            >
-              Send voice
-            </button>
-          </div>
+          <button type="button" onClick={cancelVoiceRecording} className="btn btn-quiet">
+            Cancel
+          </button>
+          <button type="button" onClick={stopVoiceRecording} className="btn btn-main">
+            Send voice
+          </button>
         </div>
       ) : (
-        <form onSubmit={handleSend} className="flex gap-2 p-3 bg-slate-800">
-          <input
-            ref={inputRef}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Type a message..."
-            maxLength={4000}
-            className="min-w-0 flex-1 p-3 rounded-full bg-slate-700 text-white outline-none"
-            disabled={uploadingVoice}
-          />
+        <form onSubmit={handleSend} className="dock">
           <button
             type="button"
             onClick={startVoiceRecording}
             disabled={uploadingVoice}
             aria-label="Record voice message"
             title="Record voice message"
-            className="h-12 w-12 shrink-0 rounded-full bg-slate-700 text-xl disabled:opacity-50"
+            className="icon-btn"
           >
-            🎤
+            <Icon d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3" />
           </button>
-          <button
-            disabled={!text.trim() || uploadingVoice}
-            className="px-5 rounded-full bg-blue-600 font-semibold disabled:opacity-50"
-          >
-            {uploadingVoice ? 'Uploading…' : 'Send'}
+          <input
+            ref={inputRef}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={uploadingVoice ? 'Uploading voice…' : 'Type a message...'}
+            maxLength={4000}
+            className="field"
+            disabled={uploadingVoice}
+          />
+          <button disabled={!text.trim() || uploadingVoice} className="icon-btn main" aria-label="Send">
+            <Icon d="M12 19V5M5 12l7-7 7 7" />
           </button>
         </form>
       )}
