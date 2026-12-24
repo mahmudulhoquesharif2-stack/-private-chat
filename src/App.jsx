@@ -159,7 +159,7 @@ export default function App() {
               <button
                 onClick={() => closeHelp('signup')}
                 className="w-full rounded-xl px-4 py-3 font-semibold text-white shadow-lg shadow-blue-900/40 transition hover:brightness-110 active:scale-[0.98]"
-                style={{ background: 'linear-gradient(135deg, #3b82f6, #6366f1)' }}
+                style={{ background: 'linear-gradient(100deg, #d42a1c, #f26411)' }}
               >
                 নতুন অ্যাকাউন্ট খুলুন
               </button>

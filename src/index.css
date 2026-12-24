@@ -1,14 +1,62 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
+
+/* colours: changing these also restyles Inbox.jsx */
+@theme {
+  --color-slate-950: #101113;
+  --color-slate-900: #1d1f23;
+  --color-slate-800: #25282d;
+  --color-slate-700: #2c2f35;
+  --color-slate-600: #3a3e45;
+  --color-slate-400: #989ca3;
+  --color-slate-300: #bfc2c7;
+  --color-slate-200: #dddfe2;
+  --color-blue-300: #ffa46b;
+  --color-blue-400: #ff7a33;
+  --color-blue-500: #f4551a;
+  --color-blue-600: #e8461a;
+  --color-blue-900: #5c1606;
+  --font-sans: 'Manrope', 'Hind Siliguri', sans-serif;
+}
+
+:root { color-scheme: dark; }
+
+/* soft raised surfaces */
+header, form.bg-slate-800 {
+  background-image: linear-gradient(160deg, #2b2e34, #23262a);
+  box-shadow: 0 0 24px rgb(0 0 0 / 0.35);
+  position: relative;
+  z-index: 1;
+}
+form.max-w-sm, .pop-in {
+  border: 1px solid rgb(255 255 255 / 0.05);
+  border-radius: 2rem;
+  box-shadow: 14px 18px 40px rgb(0 0 0 / 0.45), -8px -8px 28px rgb(255 255 255 / 0.03);
+}
+button.bg-slate-700, div.bg-slate-700 {
+  box-shadow: 5px 6px 14px rgb(0 0 0 / 0.38), -3px -3px 10px rgb(255 255 255 / 0.035),
+    inset 0 1px 0 rgb(255 255 255 / 0.045);
+}
+
+/* pressed-in text fields */
+input.bg-slate-700 {
+  background: #202226;
+  border-radius: 1rem;
+  box-shadow: inset 3px 4px 10px rgb(0 0 0 / 0.45), inset -2px -2px 6px rgb(255 255 255 / 0.04);
+}
+input.rounded-full { border-radius: 999px; }
+
+/* orange accent */
+button.bg-blue-600, div.bg-blue-600 {
+  background-image: linear-gradient(100deg, #d42a1c, #f26411);
+  box-shadow: 0 8px 18px rgb(232 70 26 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+button:active { transform: scale(0.97); }
+button:focus-visible, input:focus-visible { outline: 2px solid #ff7a33; outline-offset: 2px; }
+
 @keyframes popIn {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: none; }
 }
-.pop-in {
-  animation: popIn 0.4s ease-out;
-}
+.pop-in { animation: popIn 0.4s ease-out; }
+@media (prefers-reduced-motion: reduce) { .pop-in { animation: none; } }

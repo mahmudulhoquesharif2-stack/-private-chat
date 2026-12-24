@@ -88,7 +88,7 @@ export default function NotifyBanner({ session }) {
               onClick={turnOn}
               disabled={busy}
               className="mt-6 w-full rounded-xl px-4 py-3 text-lg font-semibold text-white shadow-lg shadow-blue-900/40 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
-              style={{ background: 'linear-gradient(135deg, #3b82f6, #6366f1)' }}
+              style={{ background: 'linear-gradient(100deg, #d42a1c, #f26411)' }}
             >
               {busy ? 'চালু হচ্ছে...' : 'নোটিফিকেশন চালু করুন'}
             </button>

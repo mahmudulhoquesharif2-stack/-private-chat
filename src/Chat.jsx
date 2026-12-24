@@ -517,7 +517,7 @@ function cancelLongPress() {
         className="relative flex-1 overflow-hidden"
         style={{
           background:
-            'radial-gradient(circle at 50% 35%, rgba(59,130,246,0.10), transparent 65%)',
+            'radial-gradient(circle at 50% 35%, rgba(255,255,255,0.045), transparent 65%)',
         }}
       >
         <div className="pointer-events-none absolute inset-0 flex select-none items-center justify-center">
@@ -526,7 +526,7 @@ function cancelLongPress() {
             style={{
               fontFamily: "'Baloo Da 2', sans-serif",
               fontSize: 'clamp(3.5rem, 15vw, 10rem)',
-              background: 'linear-gradient(135deg, #3b82f6, #a78bfa)',
+              background: 'linear-gradient(100deg, #d42a1c, #f26411)',
               WebkitBackgroundClip: 'text',
               backgroundClip: 'text',
               color: 'transparent',
