@@ -105,7 +105,7 @@ export default function App() {
     setBusy(false)
   }
 
-  if (loading || (session && isAdmin === null)) {
+  if (loading) {
     return <div className="min-h-screen bg-slate-900 text-white p-6">Loading...</div>
   }
 
