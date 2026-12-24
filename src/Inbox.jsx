@@ -59,6 +59,23 @@ export default function Inbox({ session }) {
     }
   }, [])
 
+  // the phone's back button returns from a chat to the inbox
+  useEffect(() => {
+    const onPop = () => {
+      if (!window.history.state?.chat) {
+        setSelected(null)
+        load()
+      }
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  function openChat(user) {
+    if (!window.history.state?.chat) window.history.pushState({ chat: true }, '')
+    setSelected(user)
+  }
+
   if (selected) {
     return (
       <Chat
@@ -67,10 +84,7 @@ export default function Inbox({ session }) {
         conversationId={selected.id}
         isAdmin={true}
         title={selected.name || selected.email}
-        onBack={() => {
-          setSelected(null)
-          load()
-        }}
+        onBack={() => window.history.back()}
       />
     )
   }
@@ -80,7 +94,7 @@ export default function Inbox({ session }) {
     const tb = lastByUser[b.id]?.created_at || b.created_at
     return new Date(tb) - new Date(ta)
   })
-    const q = query.trim().toLowerCase()
+  const q = query.trim().toLowerCase()
   const filtered = q
     ? sorted.filter(
         (u) =>
@@ -119,7 +133,7 @@ export default function Inbox({ session }) {
         {filtered.map((u) => {
           const last = lastByUser[u.id]
           return (
-            <button key={u.id} onClick={() => setSelected(u)} className="person">
+            <button key={u.id} onClick={() => openChat(u)} className="person">
               <span className="avatar" aria-hidden="true">{Array.from(u.name || u.email || '?')[0]}</span>
               <div className="grow">
                 <div className="person-top">

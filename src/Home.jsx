@@ -10,6 +10,7 @@ const ICONS = {
   bell: 'M18 9a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 21h4',
   help: 'M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7v.5M12 17h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
   out: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
+  info: 'M12 11v6M12 7h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
   home: 'M3 11l9-8 9 8M5 10v10h14V10',
   install: 'M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM12 8v6M9 11h6',
 }
@@ -64,6 +65,8 @@ function Dashboard({ session, onOpenChat }) {
   const [note, setNote] = useState('')
   const [showGuide, setShowGuide] = useState(false)
   const [showInstall, setShowInstall] = useState(false)
+  const [showAbout, setShowAbout] = useState(false)
+  const [showLogout, setShowLogout] = useState(false)
   const installed =
     window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true
   const myId = session.user.id
@@ -127,7 +130,7 @@ function Dashboard({ session, onOpenChat }) {
 
   return (
     <div className="screen">
-      <div className="home-scroll">
+      <div className="home-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
       <div className="hero wave">
         <div className="hero-top">
           <span className="avatar" aria-hidden="true">{Array.from(name || session.user.email || '?')[0]}</span>
@@ -135,6 +138,11 @@ function Dashboard({ session, onOpenChat }) {
             <p className="hero-small">Welcome</p>
             <h1>{name || session.user.email}</h1>
           </div>
+          <button type="button" onClick={() => setShowLogout(true)} aria-label="Log out"
+            style={{ flexShrink: 0, width: 44, height: 44, borderRadius: 14, display: 'grid', placeItems: 'center',
+              color: '#fff', background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.25)', cursor: 'pointer' }}>
+            <Icon name="out" />
+          </button>
         </div>
         <button type="button" onClick={onOpenChat} className="glow-card">
           <span className="glow-title">Chat with Sharif</span>
@@ -167,10 +175,10 @@ function Dashboard({ session, onOpenChat }) {
             <b>অ্যাপ যোগ করুন</b>
             <small>{installed ? 'যোগ করা আছে' : 'Home screen'}</small>
           </button>
-          <button type="button" className="tile" onClick={signOutClean}>
-            <span className="tile-icon pink"><Icon name="out" /></span>
-            <b>Log out</b>
-            <small>This device</small>
+          <button type="button" className="tile" onClick={() => setShowAbout(true)}>
+            <span className="tile-icon pink"><Icon name="info" /></span>
+            <b>অ্যাপ সম্পর্কে</b>
+            <small>Sharif Chat</small>
           </button>
         </div>
         {note && <p className="note" role="status">{note}</p>}
@@ -222,6 +230,42 @@ function Dashboard({ session, onOpenChat }) {
         </div>
       )}
 
+      {showAbout && (
+        <div className="scrim" onClick={() => setShowAbout(false)}>
+          <div className="sheet" onClick={(e) => e.stopPropagation()}>
+            <h2>অ্যাপ সম্পর্কে</h2>
+            <ul className="steps">
+              <li>👋 এটা Sharif-এর প্রাইভেট চ্যাট। Sharif- এর পরিবার ও বন্ধুরা এখানে তাকে মেসেজ পাঠাতে পারেন।</li>
+              <li>👥 অনেকে Sharif-কে লিখতে পারেন, আর Sharif প্রত্যেককে আলাদা করে উত্তর দেন।</li>
+              <li>🔒 আপনার চ্যাট অন্য ব্যবহারকারীরা দেখতে পান না। এটা আপনার আর Sharif-এর মধ্যে।</li>
+              <li>ℹ️ অ্যাপটি Sharif নিজে পরিচালনা করেন। এতে End-to-End Encryption সক্রিয় রয়েছে, যার ফলে ব্যবহারকারীদের ব্যক্তিগত কথোপকথন ও তথ্য আদান-প্রদান সম্পূর্ণ নিরাপদ থাকে। </li>
+            </ul>
+            <div className="stack">
+              <button type="button" className="btn btn-main" onClick={() => setShowAbout(false)}>
+                বুঝেছি
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showLogout && (
+        <div className="scrim" onClick={() => setShowLogout(false)}>
+          <div className="sheet" onClick={(e) => e.stopPropagation()}>
+            <h2>লগ আউট করবেন?</h2>
+            <p style={{ marginTop: 14 }}>আবার ঢুকতে ইমেইল আর পাসওয়ার্ড লাগবে।</p>
+            <div className="stack">
+              <button type="button" className="btn btn-main" onClick={signOutClean}>
+                হ্যাঁ, লগ আউট
+              </button>
+              <button type="button" className="btn" onClick={() => setShowLogout(false)}>
+                বাতিল
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {showGuide && (
         <div className="scrim" onClick={() => setShowGuide(false)}>
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
@@ -245,7 +289,7 @@ function Dashboard({ session, onOpenChat }) {
 }
 
 export default function Home({ session }) {
-  const [page, setPage] = useState('home')
+  const [page, setPage] = useState(() => (window.history.state?.chat ? 'chat' : 'home'))
 
   // the phone's back button returns from the chat to the home page
   useEffect(() => {
@@ -255,7 +299,7 @@ export default function Home({ session }) {
   }, [])
 
   function openChat() {
-    window.history.pushState({ chat: true }, '')
+    if (!window.history.state?.chat) window.history.pushState({ chat: true }, '')
     setPage('chat')
   }
 

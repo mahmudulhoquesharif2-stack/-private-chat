@@ -92,9 +92,7 @@ export default function NotifyBanner({ session, onState }) {
               {busy ? 'চালু হচ্ছে...' : 'নোটিফিকেশন চালু করুন'}
             </button>
           )}
-          <button onClick={dismiss} className="btn btn-quiet">
-            
-          </button>
+          
         </div>
       </div>
     </div>
