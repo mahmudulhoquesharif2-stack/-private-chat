@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabaseClient'
 import NotifyBanner from './NotifyBanner'
-import { signOutClean } from './push'
 import Chat from './Chat'
 
 function formatTime(iso) {
@@ -13,7 +12,7 @@ function formatTime(iso) {
   })
 }
 
-export default function Inbox({ session }) {
+export default function Inbox({ session, waitingOnly, onBack }) {
   const [users, setUsers] = useState([])
   const [lastByUser, setLastByUser] = useState({})
   const [selected, setSelected] = useState(null)
@@ -72,7 +71,7 @@ export default function Inbox({ session }) {
   }, [])
 
   function openChat(user) {
-    if (!window.history.state?.chat) window.history.pushState({ chat: true }, '')
+    if (!window.history.state?.chat) window.history.pushState({ ...window.history.state, chat: true }, '')
     setSelected(user)
   }
 
@@ -95,25 +94,27 @@ export default function Inbox({ session }) {
     return new Date(tb) - new Date(ta)
   })
   const q = query.trim().toLowerCase()
+  const list = waitingOnly
+    ? sorted.filter((u) => lastByUser[u.id] && lastByUser[u.id].sender_id !== session.user.id)
+    : sorted
   const filtered = q
-    ? sorted.filter(
+    ? list.filter(
         (u) =>
           (u.name || '').toLowerCase().includes(q) ||
           (u.email || '').toLowerCase().includes(q)
       )
-    : sorted
+    : list
 
   return (
     <div className="screen">
       <header className="topbar">
-        <span className="avatar" aria-hidden="true">S</span>
+        <button type="button" onClick={onBack} className="icon-btn" aria-label="Back">
+          <span aria-hidden="true" style={{ fontSize: 30, lineHeight: 1 }}>‹</span>
+        </button>
         <div className="grow">
-          <h1>Inbox</h1>
+          <h1>{waitingOnly ? 'উত্তর বাকি' : 'Inbox'}</h1>
           <p className="hint">Sharif Private Chat</p>
         </div>
-        <button onClick={signOutClean} className="btn btn-quiet btn-small">
-          Log out
-        </button>
       </header>
       <NotifyBanner session={session} />
       <div className="search">
@@ -128,7 +129,7 @@ export default function Inbox({ session }) {
       <main className="people">
         {error && <p className="error" style={{ padding: 14 }}>{error}</p>}
         {filtered.length === 0 && !error && (
-          <p className="hint" style={{ padding: 16 }}>No users yet.</p>
+          <p className="hint" style={{ padding: 16 }}>{waitingOnly ? 'কারও উত্তর বাকি নেই।' : 'No users yet.'}</p>
         )}
         {filtered.map((u) => {
           const last = lastByUser[u.id]

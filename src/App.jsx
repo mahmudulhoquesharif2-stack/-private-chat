@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabaseClient'
 import Home from './Home'
-import Inbox from './Inbox'
+import AdminHome from './AdminHome'
 
 export default function App() {
   const [session, setSession] = useState(null)
@@ -244,7 +244,7 @@ export default function App() {
   }
 
   if (isAdmin) {
-    return <Inbox session={session} />
+   return <AdminHome session={session} />
   }
 
   if (isAdmin === null) {
